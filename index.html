@@ -194,8 +194,10 @@
 
 <script>
   const map = L.map('map').setView([10.35, 105.95], 8);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap'
+  // Đổi sang nền bản đồ CartoDB Voyager (tải nhanh & ít bị chặn)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 19
   }).addTo(map);
 
   let routeLayer = null;
@@ -206,15 +208,21 @@
     const count = container.querySelectorAll('.stop-row').length + 1;
     const row = document.createElement('div');
     row.className = 'stop-row';
-    row.innerHTML = `<input type="text" class="stop-input" placeholder="Điểm giao ${count} (VD: Thuận An, Bình Dương)" />` +
+    row.innerHTML = `<input type="text" class="stop-input" placeholder="Điểm giao \${count} (VD: Thuận An, Bình Dương)" />` +
                     `<button type="button" class="btn-del" onclick="this.parentElement.remove()">✕</button>`;
     container.appendChild(row);
   }
 
+  // Đổi sang Photon API (hỗ trợ CORS tốt, không bị chặn trên GitHub Pages)
   async function geocode(q) {
-    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&q=' + encodeURIComponent(q));
+    const query = q.toLowerCase().includes('việt nam') || q.toLowerCase().includes('vietnam') ? q : q + ', Vietnam';
+    const res = await fetch('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(query));
     const data = await res.json();
-    return data && data.length ? { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), name: q } : null;
+    if (data && data.features && data.features.length > 0) {
+      const [lon, lat] = data.features[0].geometry.coordinates;
+      return { lat: lat, lon: lon, name: q };
+    }
+    return null;
   }
 
   async function calc() {
@@ -242,14 +250,13 @@
         const p = await geocode(q);
         if (!p) {
           row.style.display = 'table-row';
-          cell.innerHTML = `<span class="err">Không tìm thấy địa chỉ: "${q}". Hãy ghi rõ huyện/tỉnh.</span>`;
+          cell.innerHTML = `<span class="err">Không tìm thấy địa chỉ: "\${q}". Hãy ghi rõ huyện/tỉnh (VD: Châu Đốc, An Giang).</span>`;
           return;
         }
         coords.push(p);
       }
 
-      const coordStr = coords.map(p => `${p.lon},${p.lat}`).join(';');
-      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`);
+      const coordStr = coords.map(p => `\${p.lon},${p.lat}`).join(';'); const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`);
       const d = await r.json();
       if (!d.routes || !d.routes.length) {
         row.style.display = 'table-row';
@@ -266,20 +273,12 @@
       markers = [];
 
       coords.forEach((p, idx) => {
-        const label = idx === 0 ? `Lấy hàng: ${p.name}` : `Giao ${idx}: ${p.name}`;
-        markers.push(L.marker([p.lat, p.lon]).addTo(map).bindPopup(label));
-      });
-      routeLayer = L.geoJSON(d.routes[0].geometry, { style: { color: '#D32F2F', weight: 5 } }).addTo(map);
-      map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
-
-      row.style.display = 'table-row';
-      cell.innerHTML =
-        `Tổng quãng đường: <strong>${km.toFixed(1)} km</strong> &nbsp;|&nbsp; ` +
-        `Cước dự kiến: <span class="price">${cost.toLocaleString('vi-VN')}đ</span><br>` +
-        `<a class="map-link" href="${gmapUrl}" target="_blank" rel="noopener">🗺️ Mở trên Google Maps</a>`;
+        const label = idx === 0 ? `Lấy hàng: ${p.name}` : `Giao ${idx}: ${p.name}`; markers.push(L.marker([p.lat, p.lon]).addTo(map).bindPopup(label)); }); routeLayer = L.geoJSON(d.routes[0].geometry, { style: { color: '#D32F2F', weight: 5 } }).addTo(map); map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });  row.style.display = 'table-row'; cell.innerHTML = `Tổng quãng đường: <strong>${km.toFixed(1)} km</strong> &nbsp;|&nbsp; ` +
+        `Cước dự kiến: <span class="price">\${cost.toLocaleString('vi-VN')}đ</span><br>` +
+        `<a class="map-link" href="\${gmapUrl}" target="_blank" rel="noopener">🗺️ Mở trên Google Maps</a>`;
     } catch (ex) {
       row.style.display = 'table-row';
-      cell.innerHTML = '<span class="err">Kết nối bị gián đoạn, vui lòng thử lại sau ít giây.</span>';
+      cell.innerHTML = '<span class="err">Lỗi mạng khi gọi dữ liệu bản đồ. Vui lòng thử lại sau ít giây.</span>';
     } finally {
       btn.disabled = false;
       btn.innerText = '📏 Tính tổng km & cước dự kiến';
