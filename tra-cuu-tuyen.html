@@ -1,1 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tra cứu điểm nhận hàng dọc đường – Vận Tải Kim Kim Anh</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    font-family: Arial, sans-serif;
+    background: transparent;
+    padding: 8px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    background: #FFFFFF;
+    border: 2px solid #D32F2F;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  }
+  th {
+    background: #FFD600;
+    color: #1A1A1A;
+    font-weight: bold;
+    text-align: center;
+    padding: 13px 16px;
+    border-bottom: 2px solid #D32F2F;
+    font-size: 17px;
+  }
+  td {
+    padding: 12px 14px;
+    border: 1px solid #dcdcdc;
+    color: #222222;
+    vertical-align: middle;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 11px 13px;
+    border: 1.5px solid #BBBBBB;
+    border-radius: 8px;
+    font-size: 15.5px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: #1565C0; }
+  .btn-search {
+    background: #D32F2F;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 0 20px;
+    font-size: 15.5px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-search:hover { background: #B71C1C; }
+  .quick-tags {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #555;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .tag {
+    background: #FFFDE7;
+    border: 1px solid #FFD600;
+    color: #1A1A1A;
+    padding: 3px 9px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: bold;
+  }
+  .tag:hover { background: #FFD600; }
+  .res-ok {
+    background: #E8F5E9;
+    border-left: 5px solid #1B7A3D;
+    padding: 12px 14px;
+    border-radius: 6px;
+    line-height: 1.55;
+  }
+  .res-ok-title {
+    color: #1B7A3D;
+    font-weight: bold;
+    font-size: 16.5px;
+    margin-bottom: 4px;
+  }
+  .res-warn {
+    background: #FFF8E1;
+    border-left: 5px solid #D32F2F;
+    padding: 12px 14px;
+    border-radius: 6px;
+    line-height: 1.55;
+  }
+  .res-warn-title {
+    color: #D32F2F;
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .btn-zalo {
+    display: inline-block;
+    margin-top: 8px;
+    background: #1B7A3D;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 50px;
+  }
+  .btn-zalo:hover { opacity: 0.9; }
+  .note {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #555;
+    font-style: italic;
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    html, body { padding: 4px; }
+    table { border-radius: 8px; font-size: 13px; }
+    th { font-size: 13.5px; padding: 10px 8px; }
+    td { padding: 10px 9px; }
+    .search-row { flex-direction: column; }
+    .btn-search { padding: 10px; width: 100%; }
+    input[type="text"] { font-size: 13.5px; padding: 9px 10px; }
+    .res-ok-title, .res-warn-title { font-size: 14.5px; }
+    .btn-zalo { font-size: 13px; padding: 7px 14px; }
+    .note { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
 
+<div class="wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>🔍 TRA CỨU ĐIỂM NHẬN HÀNG DỌC ĐƯỜNG</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="search-row">
+            <input type="text" id="q" placeholder="Nhập tỉnh, huyện hoặc phường (VD: Châu Đốc, Long Xuyên, Bình Tân...)" onkeydown="if(event.key==='Enter') searchPoint()" />
+            <button type="button" class="btn-search" onclick="searchPoint()">Kiểm tra</button>
+          </div>
+          <div class="quick-tags">
+            <span>Gợi ý nhanh:</span>
+            <span class="tag" onclick="quick('Châu Đốc')">Châu Đốc</span>
+            <span class="tag" onclick="quick('An Phú')">An Phú</span>
+            <span class="tag" onclick="quick('Long Xuyên')">Long Xuyên</span>
+            <span class="tag" onclick="quick('Vĩnh Long')">Vĩnh Long</span>
+            <span class="tag" onclick="quick('Bình Tân')">Bình Tân</span>
+            <span class="tag" onclick="quick('Thuận An')">Thuận An</span>
+          </div>
+        </td>
+      </tr>
+      <tr id="resRow" style="display:none;">
+        <td id="resCell"></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note">* Xe chạy cố định tuyến An Giang ⇄ TP.HCM ⇄ Bình Dương và nhận hàng dọc Quốc lộ. Liên hệ Zalo/Hotline <strong>0918 866 788 (Chị Mây)</strong> để xác nhận điểm đón.</div>
+</div>
+
+<script>
+  // Bỏ dấu tiếng Việt để khách gõ có dấu hay không dấu đều tìm được
+  function normalize(str) {
+    return str.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .trim();
+  }
+
+  // Danh sách các trạm cố định & khu vực xe đi qua dọc đường (bạn có thể thêm/bớt tại đây)
+  const routePoints = [
+    {
+      name: 'Văn phòng TP.HCM (Bình Tân / An Lạc)',
+      addr: '67 Đường số 4, P. An Lạc, Q. Bình Tân, TP.HCM',
+      type: 'Trạm cố định',
+      keywords: ['tp hcm', 'tphcm', 'ho chi minh', 'sai gon', 'binh tan', 'an lac', 'binh chanh', 'tan tao', 'vo van kiet', 'quoc lo 1a']
+    },
+    {
+      name: 'Trạm Bình Dương (Thuận An)',
+      addr: '1/43 KP Hòa Lân 2, Thuận Giao, Thuận An, Bình Dương',
+      type: 'Trạm cố định',
+      keywords: ['binh duong', 'thuan an', 'thuan giao', 'hoa lan', 'di an', 'thu dau mot', 'vsip', 'quoc lo 13']
+    },
+    {
+      name: 'Trạm Châu Đốc (An Giang)',
+      addr: '169 Lê Lợi, P. Châu Phú B, TP. Châu Đốc, An Giang',
+      type: 'Trạm cố định',
+      keywords: ['chau doc', 'chau phu b', 'le loi', 'nui sam', 'tinh bien', 'tri ton', 'quoc lo 91']
+    },
+    {
+      name: 'Trạm An Phú (An Giang)',
+      addr: 'Khu vực An Phú, An Giang',
+      type: 'Trạm cố định',
+      keywords: ['an phu', 'da phuoc', 'phu hoi', 'quoc thai']
+    },
+    {
+      name: 'Trạm Long Bình (An Giang)',
+      addr: 'Khu vực Long Bình, An Phú, An Giang',
+      type: 'Trạm cố định',
+      keywords: ['long binh', 'cua khau long binh']
+    },
+    {
+      name: 'Trạm Khánh An (An Giang)',
+      addr: 'Khu vực Khánh An, An Phú, An Giang',
+      type: 'Trạm cố định',
+      keywords: ['khanh an', 'khanh binh']
+    },
+    {
+      name: 'Trạm 7 Thắm (An Giang)',
+      addr: '3120 ấp Phước Thạnh, An Phú, An Giang',
+      type: 'Trạm cố định',
+      keywords: ['7 tham', 'bay tham', 'phuoc thanh']
+    },
+    {
+      name: 'Tuyến đi qua An Giang (Chợ Mới – Long Xuyên – Châu Phú)',
+      addr: 'Nhận/trả hàng dọc trục QL91 và các tuyến nhánh lân cận',
+      type: 'Dọc tuyến xe chạy',
+      keywords: ['an giang', 'long xuyen', 'cho moi', 'chau phu', 'cai dau', 'chau thanh', 'my thoi', 'thoai son']
+    },
+    {
+      name: 'Tuyến đi qua Đồng Tháp – Vĩnh Long – Tiền Giang – Long An',
+      addr: 'Nhận/trả hàng dọc Quốc lộ / Cao tốc tùy chuyến thực tế',
+      type: 'Dọc tuyến xe chạy',
+      keywords: ['dong thap', 'cao lanh', 'sa dec', 'lap vo', 'vinh long', 'my thuan', 'tien giang', 'cai be', 'cai lay', 'my tho', 'long an', 'ben luc', 'tan an', 'thu thua', 'can tho']
+    }
+  ];
+
+  function quick(text) {
+    document.getElementById('q').value = text;
+    searchPoint();
+  }
+
+  function searchPoint() {
+    const raw = document.getElementById('q').value.trim();
+    const row = document.getElementById('resRow');
+    const cell = document.getElementById('resCell');
+
+    if (!raw) {
+      row.style.display = 'table-row';
+      cell.innerHTML = '<div class="res-warn"><div class="res-warn-title">⚠️ Bạn chưa nhập địa điểm</div>Vui lòng gõ tên tỉnh, huyện hoặc phường để kiểm tra.</div>';
+      return;
+    }
+
+    const q = normalize(raw);
+    const matches = routePoints.filter(p =>
+      normalize(p.name).includes(q) ||
+      normalize(p.addr).includes(q) ||
+      p.keywords.some(k => q.includes(k) || k.includes(q))
+    );
+
+    row.style.display = 'table-row';
+    if (matches.length > 0) {
+      const listHtml = matches.map(m =>
+        `<div style="margin-top:6px;">• <strong>${m.name}</strong> (${m.type})<br><span style="color:#444;font-size:14.5px;">&nbsp;&nbsp;${m.addr}</span></div>`
+      ).join('');
+
+      cell.innerHTML =
+        `<div class="res-ok">` +
+        `<div class="res-ok-title">✅ Có điểm nhận / đi qua khu vực "${raw}"</div>` +
+        `${listHtml}` +
+        `<a class="btn-zalo" href="https://zalo.me/0918866788" target="_blank" rel="noopener">💬 Nhắn Zalo gửi hàng: 0918 866 788</a>` +
+        `</div>`;
+    } else {
+      cell.innerHTML =
+        `<div class="res-warn">` +
+        `<div class="res-warn-title">ℹ️ Chưa có trong danh sách tuyến cố định: "${raw}"</div>` +
+        `Tài xế vẫn có thể ghé nhận nếu tiện đường gần Quốc lộ. Bạn gửi địa chỉ cụ thể qua Zalo để Chị Mây kiểm tra giúp nhé!` +
+        `<br><a class="btn-zalo" href="https://zalo.me/0918866788" target="_blank" rel="noopener">💬 Hỏi lộ trình qua Zalo: 0918 866 788</a>` +
+        `</div>`;
+    }
+  }
+</script>
+</body>
+</html>
